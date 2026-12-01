@@ -1,0 +1,7 @@
+.env
+backend/.env
+__pycache__/
+*.py[cod]
+backend/logs/*.log*
+backend/exports/*
+!backend/exports/.gitkeep

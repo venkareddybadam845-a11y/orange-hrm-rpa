@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RPA Control Center · OrangeHRM Automation</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div><div class="bg-orb orb-2"></div>
+
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">⚙</span><div><b>RPA Control</b><small>OrangeHRM Bot</small></div></div>
+    <nav>
+      <a href="#automation" class="active"><i>▶</i> Automation</a>
+      <a href="#results"><i>◉</i> Results</a>
+      <a href="#employees"><i>☰</i> Employee Data</a>
+      <a href="#history"><i>↺</i> Run History</a>
+    </nav>
+    <div class="side-foot">
+      <div class="pill" id="conn-pill"><span class="dot"></span><span id="conn-text">Connecting…</span></div>
+      <small id="target-url">opensource-demo.orangehrmlive.com</small>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar" id="automation">
+      <div>
+        <h1>Dashboard-Driven Automation</h1>
+        <p>Enter details, hit run — the bot logs in, adds the employee, verifies it, extracts the list and logs out.</p>
+      </div>
+      <span class="badge" id="status-badge" data-state="idle">Idle</span>
+    </header>
+
+    <section class="grid">
+      <!-- FORM -->
+      <form class="card form-card" id="run-form" novalidate>
+        <div class="card-head"><h2>Automation Input</h2><span class="hint">All fields required</span></div>
+
+        <fieldset>
+          <legend>🔐 Login credentials</legend>
+          <div class="row">
+            <label class="field"><span>Username</span><input name="username" autocomplete="off" placeholder="Admin" /><em class="err"></em></label>
+            <label class="field"><span>Password</span>
+              <div class="pw"><input name="password" type="password" autocomplete="off" placeholder="••••••••" /><button type="button" id="toggle-pw" aria-label="Show password">👁</button></div>
+              <em class="err"></em></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>👤 Employee details</legend>
+          <div class="row">
+            <label class="field"><span>First Name</span><input name="first_name" placeholder="Jane" /><em class="err"></em></label>
+            <label class="field"><span>Last Name</span><input name="last_name" placeholder="Doe" /><em class="err"></em></label>
+          </div>
+          <label class="field"><span>Employee ID <button type="button" class="link" id="gen-id">Generate</button></span>
+            <input name="employee_id" placeholder="e.g. 7421" maxlength="10" /><em class="err"></em></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>🧭 Run mode</legend>
+          <div class="seg" id="mode-seg">
+            <label><input type="radio" name="mode" value="live" checked /><span>Live <small>real browser</small></span></label>
+            <label><input type="radio" name="mode" value="demo" /><span>Demo <small>simulated</small></span></label>
+          </div>
+          <label class="check"><input type="checkbox" name="headless" checked /> Run browser headless (Live mode)</label>
+        </fieldset>
+
+        <button class="btn primary" id="submit-btn" type="submit"><span class="spin"></span><span class="lbl">Run Automation</span></button>
+        <button class="btn ghost" type="button" id="reset-btn">Reset form</button>
+      </form>
+
+      <!-- PROGRESS -->
+      <div class="stack">
+        <div class="card">
+          <div class="card-head"><h2>Execution Progress</h2><span class="hint" id="elapsed">—</span></div>
+          <ol class="steps" id="steps"></ol>
+          <div class="bar"><i id="bar-fill"></i></div>
+        </div>
+        <div class="card terminal-card">
+          <div class="card-head"><h2>Live Logs</h2><a class="link" href="/api/log" target="_blank" id="raw-log">Open full log ↗</a></div>
+          <div class="terminal" id="terminal"><span class="muted">Waiting for a run…</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="results" class="grid results">
+      <div class="card result-card" id="status-card">
+        <div class="card-head"><h2>Automation Status</h2></div>
+        <div class="status-hero" data-state="idle"><div class="ico" id="status-ico">…</div>
+          <div><b id="status-title">No run yet</b><p id="status-msg">Submit the form to start.</p></div></div>
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <div class="card result-card">
+        <div class="card-head"><h2>Inserted Employee</h2></div>
+        <div id="inserted" class="empty">Employee details appear here after a run.</div>
+      </div>
+    </section>
+
+    <section class="card" id="employees">
+      <div class="card-head wrap">
+        <h2>Extracted Employee List <span class="count" id="row-count">0</span></h2>
+        <div class="tools">
+          <input type="search" id="filter" placeholder="Filter rows…" />
+          <a class="btn small disabled" id="dl-csv">⬇ CSV</a>
+          <a class="btn small disabled" id="dl-xlsx">⬇ Excel</a>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Employee Id</th><th>First (&amp; Middle) Name</th><th>Last Name</th><th>Job Title</th><th>Status</th><th>Sub Unit</th><th>Supervisor</th></tr></thead>
+          <tbody id="tbody"><tr><td colspan="7" class="empty">No data extracted yet.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="shots" id="shots"></div>
+    </section>
+
+    <section class="card" id="history">
+      <div class="card-head"><h2>Run History</h2><span class="hint">this session</span></div>
+      <div id="history-list" class="empty">No runs yet.</div>
+    </section>
+
+    <footer>RPA Practical Assignment · Flask + Playwright · Credentials are never hardcoded or stored.</footer>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="js/config.js"></script>
+  <script src="js/mock.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
