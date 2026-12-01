@@ -26,7 +26,9 @@ _load_dotenv(BASE_DIR / ".env.example")  # fallback so the demo works out of the
 ORANGEHRM_URL = os.getenv("ORANGEHRM_URL", "https://opensource-demo.orangehrmlive.com").rstrip("/")
 DEFAULT_USERNAME = os.getenv("DEFAULT_USERNAME", "")
 DEFAULT_PASSWORD = os.getenv("DEFAULT_PASSWORD", "")
-HEADLESS = os.getenv("HEADLESS", "true").lower() == "true"
+IS_RENDER = os.getenv("RENDER", "").lower() == "true"
+FORCE_HEADLESS = IS_RENDER or (os.name != "nt" and not os.getenv("DISPLAY"))
+HEADLESS = True if FORCE_HEADLESS else os.getenv("HEADLESS", "true").lower() == "true"
 TIMEOUT_MS = int(os.getenv("TIMEOUT_MS", "20000"))
 MAX_EXTRACT_ROWS = int(os.getenv("MAX_EXTRACT_ROWS", "50"))
 CHROME_PATH = os.getenv("CHROME_PATH") or None

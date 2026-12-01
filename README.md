@@ -29,17 +29,13 @@ python app.py               # open http://localhost:5000
 Choose **Live** to automate https://opensource-demo.orangehrmlive.com (needs internet) or **Demo** for a simulated run.
 To host the frontend separately, set `API_BASE` in `frontend/js/config.js`.
 
-## Deploy the dashboard to Vercel
+## Deploy on Render
+This repo includes `Dockerfile`, `.dockerignore`, and `render.yaml` so both **Demo** and **Live** (headless Chromium via Playwright) modes work on Render:
 
-Import this repository into Vercel with the repository root as the project root.
-The included `vercel.json` selects the `frontend/` directory as the static output,
-so no build command or Node.js dependencies are required. The deployed dashboard
-uses its in-browser demo when the Flask API is unavailable.
-
-Vercel's static hosting does not run the Playwright automation in `backend/`.
-To use Live mode, host the Flask backend on a service that supports long-running
-browser automation, then set `API_BASE` in `frontend/js/config.js` to that
-backend's HTTPS origin and redeploy the frontend.
+1. Push the `orangehrm-rpa/` directory to GitHub (or set **Root Directory** to `orangehrm-rpa` in Render if pushing the outer folder).
+2. In Render, choose **New + -> Blueprint** (uses `render.yaml` automatically) or **New + -> Web Service** with **Docker** runtime.
+3. Health check path: `/api/health`.
+4. Note: Gunicorn runs with `--workers 1 --threads 8` so in-memory `RUNS` state stays shared across polling requests.
 
 ## Flow
 Open site -> login (dashboard credentials) -> PIM -> add employee -> verify via search -> extract list -> logout.

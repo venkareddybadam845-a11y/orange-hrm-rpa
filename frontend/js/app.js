@@ -27,6 +27,11 @@
     form.username.value = cfg.default_username || "";
     form.password.value = cfg.default_password || "";
     form.headless.checked = cfg.headless !== false;
+    if (cfg.force_headless) {
+      form.headless.checked = true;
+      form.headless.disabled = true;
+      form.headless.title = "Headless mode is required on the deployed server";
+    }
     $("#target-url").textContent = (cfg.target_url || "").replace("https://", "");
     $("#conn-text").textContent = Api.offline ? "Preview mode (no backend)" : "Backend connected";
     $("#conn-pill").dataset.state = Api.offline ? "warn" : "ok";

@@ -35,8 +35,16 @@ def _wait_table(page) -> None:
 
 def execute(run: Run, creds: dict, emp: dict, headless: bool = True) -> None:
     emp_id = emp["employee_id"]
+    if config.FORCE_HEADLESS and not headless:
+        run.log("Headless mode enforced in server environment")
+        headless = True
+    launch_args = ["--no-sandbox", "--disable-dev-shm-usage"]
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=headless, executable_path=config.CHROME_PATH)
+        browser = pw.chromium.launch(
+            headless=headless,
+            executable_path=config.CHROME_PATH,
+            args=launch_args,
+        )
         context = browser.new_context(viewport={"width": 1366, "height": 800})
         page = context.new_page()
         page.set_default_timeout(config.TIMEOUT_MS)

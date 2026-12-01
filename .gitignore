@@ -1,7 +1,8 @@
-.env
+**/__pycache__/
+*.pyc
+.pytest_cache/
 backend/.env
-__pycache__/
-*.py[cod]
-backend/logs/*.log*
-backend/exports/*
-!backend/exports/.gitkeep
+backend/logs/
+backend/exports/
+.DS_Store
+Thumbs.db

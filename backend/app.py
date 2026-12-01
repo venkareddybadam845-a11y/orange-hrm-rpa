@@ -48,10 +48,20 @@ def index():
     return send_from_directory(config.FRONTEND_DIR, "index.html")
 
 
+@app.get("/api/health")
+def health():
+    return jsonify({"status": "ok", "render": config.IS_RENDER})
+
+
 @app.get("/api/config")
 def get_config():
-    return jsonify({"default_username": config.DEFAULT_USERNAME, "default_password": config.DEFAULT_PASSWORD,
-                    "target_url": config.ORANGEHRM_URL, "headless": config.HEADLESS})
+    return jsonify({
+        "default_username": config.DEFAULT_USERNAME,
+        "default_password": config.DEFAULT_PASSWORD,
+        "target_url": config.ORANGEHRM_URL,
+        "headless": config.HEADLESS,
+        "force_headless": config.FORCE_HEADLESS,
+    })
 
 
 @app.post("/api/run")
@@ -61,7 +71,7 @@ def start_run():
     if errors:
         return jsonify({"error": "Validation failed", "fields": errors}), 400
     mode = "demo" if payload.get("mode") == "demo" else "live"
-    headless = bool(payload.get("headless", config.HEADLESS))
+    headless = True if config.FORCE_HEADLESS else bool(payload.get("headless", config.HEADLESS))
     run = Run(mode, creds["username"], emp)
     RUNS[run.id] = run
     bot = demo_bot if mode == "demo" else orangehrm_bot
@@ -103,6 +113,9 @@ def screenshot(name):
 
 @app.get("/api/log")
 def raw_log():
+    log_file = config.LOG_DIR / "automation.log"
+    if not log_file.exists():
+        return ("", 200, {"Content-Type": "text/plain; charset=utf-8"})
     return send_from_directory(config.LOG_DIR, "automation.log", mimetype="text/plain")
 
 

@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: orangehrm-rpa
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: ORANGEHRM_URL
+        value: https://opensource-demo.orangehrmlive.com
+      - key: DEFAULT_USERNAME
+        value: Admin
+      - key: DEFAULT_PASSWORD
+        value: admin123
+      - key: HEADLESS
+        value: "true"
+      - key: TIMEOUT_MS
+        value: "20000"
+      - key: MAX_EXTRACT_ROWS
+        value: "50"
