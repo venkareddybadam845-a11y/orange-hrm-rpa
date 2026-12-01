@@ -29,6 +29,18 @@ python app.py               # open http://localhost:5000
 Choose **Live** to automate https://opensource-demo.orangehrmlive.com (needs internet) or **Demo** for a simulated run.
 To host the frontend separately, set `API_BASE` in `frontend/js/config.js`.
 
+## Deploy the dashboard to Vercel
+
+Import this repository into Vercel with the repository root as the project root.
+The included `vercel.json` selects the `frontend/` directory as the static output,
+so no build command or Node.js dependencies are required. The deployed dashboard
+uses its in-browser demo when the Flask API is unavailable.
+
+Vercel's static hosting does not run the Playwright automation in `backend/`.
+To use Live mode, host the Flask backend on a service that supports long-running
+browser automation, then set `API_BASE` in `frontend/js/config.js` to that
+backend's HTTPS origin and redeploy the frontend.
+
 ## Flow
 Open site -> login (dashboard credentials) -> PIM -> add employee -> verify via search -> extract list -> logout.
 Each step's status and timestamped logs stream to the dashboard; results are exported to `backend/exports/*.csv|xlsx`
